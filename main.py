@@ -201,6 +201,18 @@ def validate(text):
     assert "http" not in lowered and "www." not in lowered
     assert lowered.count("squeeze") == lowered.count("no squeeze")
     assert lowered.count("no squeeze") == 1
+    # Second-pass hardening (added after a full local
+    # run): the pour must total one 180g glass, so the
+    # 1:2 serve cannot drift into a mug-sized guess,
+    # and each timed step must be named exactly once -
+    # a duplicated "drain 5min" or "stir 8h" would tell
+    # the brewer to repeat a step the recipe never
+    # repeats. The drain stays after the rinse and
+    # before the pour, the order the cup depends on.
+    assert CONCENTRATE_GRAMS + DILUTION_GRAMS == 180
+    for step in ("drain 5min", "stir 8h", "Stir 30s", "fridge 16h"):
+        assert text.count(step) == 1, (step, text)
+    assert text.index("drain 5min") < text.index("Pour 60+120g")
     return text
 
 
